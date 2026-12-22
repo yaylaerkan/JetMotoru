@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Turbofan motor simülatörü</title>
+<meta name="claude:search" content="Interactive 3D jet engine simulator in Turkish. It opens on a cutaway turbofan in a test cell: start the cold engine, tour its parts, trigger bird strikes, surge and fire, then tune the design and measure it. Finally mount it under the wing of an airliner and fly routes with a captain for stars. Why cards and mini experiments explain thrust, temperature, bypass and altitude with live physics. Steel-grey control desk with gauges and a throttle. Jet motoru ve uçuş simülatörü, eğitici oyun.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/bench.css"><link rel="stylesheet" href="css/play.css">
+</head>
+<body class="intro">
+<main id="app" data-pane="deck">
+  <header id="bar">
+    <h1>Turbofan motor simülatörü</h1><div id="mode" role="group" aria-label="Bölüm"></div><b id="state">Durgun</b><p id="cond"></p>
+    <div id="barb"><button id="bRec" aria-pressed="false" title="Ölçüm kaydını başlatır veya durdurur (10 Hz)"><i></i><span>Kayıt</span></button><div class="seg" id="rates" role="group" aria-label="Zaman hızı"></div><button id="sSound" aria-pressed="false">Ses</button><button id="bOff" title="Uçuşu bitirir, motoru durdurur, bütün düğmeleri kapatır">Her şeyi kapat</button><button id="bReset" title="Uçuşu, arızaları, ortamı ve görünümü ilk hâline döndürür; yıldızlar, ilerleme ve kurduğunuz yapılar silinmez">Sıfırla</button></div>
+  </header>
+  <section id="fs" aria-label="Uçuş durumu" hidden></section>
+  <section id="view" aria-label="3D motor görünümü">
+    <canvas id="gl"></canvas>
+    <div id="win" hidden></div>
+    <div id="cock" hidden><canvas id="hud"></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3138"/><stop offset=".12" stop-color="#171b20"/><stop offset="1" stop-color="#0c0f12"/></linearGradient><linearGradient id="gpl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14181d"/><stop offset=".8" stop-color="#262c33"/><stop offset="1" stop-color="#3a424b"/></linearGradient></defs><path d="M0 0H100V3.2C70 1.8 30 1.8 0 3.2Z" fill="#171b20"/><path d="M0 0H5.2C3.6 30 2.2 60 1.5 90H0Z" fill="url(#gpl)"/><path d="M100 0H94.8C96.4 30 97.8 60 98.5 90H100Z" fill="#1b2026"/><path d="M0 88.5C14 84.6 32 83 50 83S86 84.6 100 88.5V100H0Z" fill="url(#gsh)"/></svg></div>
+    <div id="labels"></div>
+    <div id="cams" role="group" aria-label="Kamera"></div>
+    <div id="alerts" role="status" aria-live="polite"></div>
+    <div id="legend" hidden><canvas id="legbar" width="220" height="10"></canvas><div id="legt"></div></div>
+    <div id="viewbar">
+      <label for="cut">Kesit <input id="cut" type="range" min="0" max="220" value="150"></label>
+      <label for="explode">Ayır <input id="explode" type="range" min="0" max="100" value="0"></label>
+      <button id="bSlow" aria-pressed="false" title="Kanatları tek tek görmek için dönüşü 200 kat yavaşlatır">Ağır çekim</button><button id="bNac" aria-pressed="true">Kaporta</button><button id="bFlow" aria-pressed="true">Akış</button><button id="bTherm" aria-pressed="false">Termal</button><button id="bStat" aria-pressed="false">İstasyon</button><button id="bLab" aria-pressed="true">Etiket</button>
+    </div>
+    <section id="hero" aria-label="Motorla tanışma" hidden></section>
+    <div id="load"><b>Motor kuruluyor…</b></div>
+    <section id="intro" aria-labelledby="introT">
+      <div class="i1">
+        <h2 id="introT">Bir jet motorunu siz çalıştırın</h2>
+        <p>Yolcu uçaklarındaki turbofanın canlı bir modeli. Soğuk motoru ateşleyin, sınırına kadar zorlayın, geliştirin; sonra kanadın altına takıp uçurun.</p>
+        <div class="ib"><button id="iGo" disabled>Hazırlanıyor…</button><button id="iFly" disabled>Doğrudan uç</button></div>
+        <label for="iSnd"><input id="iSnd" type="checkbox" checked> Sesli başla. En iyisi kulaklıkla ya da sesi açık telefonla.</label>
+      </div>
+      <div class="i2">
+        <ol>
+          <li><b>Tanı</b><span>Motoru kesin, parçalarına ayırın, havanın yolunu fandan egzoza kadar izleyin. 24 parçanın her biri canlı değerleriyle anlatılır.</span></li>
+          <li><b>Çalıştır</b><span>Elektrik, yakıt, marş, ateşleme. Doğru sırayı siz kurun, alevin tuttuğunu duyun.</span></li>
+          <li><b>Zorla</b><span>Kuş atın, kanat koparın, kompresörü boğun. 13 arıza ve motorun gerçek tepkisi.</span></li>
+          <li><b>Geliştir</b><span>Tasarımı değiştirin, deney hücresinde ölçün, 7 hedefi tutturmaya çalışın.</span></li>
+          <li><b>Uçur</b><span>Beş sefer, sürpriz arızalar ve yanınızda bir kaptan. Motorlar sizden sorulur.</span></li>
+        </ol>
+        <p>Hazır animasyon yok: sıcaklık, basınç, devir ve itki siz oynarken hesaplanır; görüntü ve ses bu hesabı izler. Eğitim ve eğlence içindir, gerçek uçuşta kullanılmaz.</p>
+      </div>
+    </section>
+  </section>
+
+  <div id="swap" class="seg" role="group" aria-label="Alt bölüm"><button data-p="deck" aria-pressed="true">Kumanda</button><button data-p="side" aria-pressed="false">Rehber</button></div>
+
+  <aside id="side">
+    <nav id="tabs" role="tablist"></nav>
+    <div id="subseg" class="seg" role="group" aria-label="Alt sekmeler" hidden></div>
+    <div id="p-path" class="pane" role="tabpanel" hidden></div>
+    <div id="p-go" class="pane" role="tabpanel" hidden></div>
+    <div id="p-mis" class="pane" role="tabpanel" hidden></div>
+    <div id="p-learn" class="pane" role="tabpanel" hidden></div>
+    <div id="p-edu" class="pane" role="tabpanel" hidden></div>
+    <div id="p-free" class="pane" role="tabpanel" hidden>
+      <h2 id="freeT">Serbest çalışma</h2><p class="mut" id="freeNote"></p>
+      <section id="csec"><h2 id="freeC">Ortam</h2>
+      <div class="fld">Yer<div class="seg" id="places" role="group" aria-label="Yer"></div></div>
+      <div id="presets" class="chips"></div>
+      <label class="fld" for="alt">İrtifa <output id="oAlt"></output><input id="alt" type="range" min="0" max="12500" step="100" value="0"></label>
+      <label class="fld" for="mach">Mach <output id="oMach"></output><input id="mach" type="range" min="0" max="0.85" step="0.01" value="0"></label>
+      <label class="fld" for="disa">Standart sıcaklıktan sapma <output id="oIsa"></output><input id="disa" type="range" min="-30" max="35" step="1" value="0"></label>
+      <div class="fld">Saat<div class="seg" id="tods" role="group" aria-label="Saat"></div></div>
+      <div class="chips"><button id="bWet" aria-pressed="false">Bulut ve yağış</button></div>
+      <p class="mut">Hava alığı −20 ile +5 °C arasındayken yağış fanda buza döner.</p></section>
+      <section id="fsec"><h2 id="freeF">Arıza ver</h2><p id="hotNote">Motor duruyor. Arızaların çoğu dönen motorda görülür.</p><div class="btns"><button id="bHot">Motoru güçte hazırla</button></div><div id="faults" class="chips"></div></section>
+      <h2>Görüntü</h2>
+      <div class="fld">Kanat dönüşü<div class="seg" id="spins" role="group" aria-label="Kanat dönüşü"></div></div>
+      <p class="mut">%100 N1’de fan saniyede 86, yüksek basınç mili 241 tur atar; gerçek hızda kanatlar gözle seçilemez, bulanık bir disk gibi görünür. Tek tek görmek için yavaşlatın. Yavaşlatılmış görüntüde iki milin devir oranı gerçektir.</p>
+      <label class="fld" for="qual">Görüntü kalitesi <select id="qual"><option value="auto">Otomatik</option><option value="2">Yüksek</option><option value="1">Orta</option><option value="0">Düşük</option></select></label>
+      <p class="mut">Klavye: W / S gaz, Boşluk duraklat, H hızlandır, G geniş görünüm, C kesit, L etiket, 1–9 kamera, N ölçüm noktası.</p>
+      <h2>Ses</h2>
+      <label class="fld" for="vol">Ses düzeyi <output id="oVol"></output><input id="vol" type="range" min="0" max="100" step="5" value="80"></label>
+      <h2>Olay kaydı</h2><ol id="log"></ol>
+    </div>
+    <div id="p-proc" class="pane" role="tabpanel" hidden></div>
+    <div id="p-sys" class="pane" role="tabpanel" hidden></div>
+    <div id="p-part" class="pane" role="tabpanel" hidden></div>
+    <div id="p-test" class="pane" role="tabpanel" hidden></div>
+    <div id="p-design" class="pane" role="tabpanel" hidden></div>
+    <div id="p-anal" class="pane" role="tabpanel" hidden>
+      <div id="aseg" class="chips" role="group" aria-label="Grafik seçimi"></div>
+      <h2 id="atitle"></h2><p id="anote"></p>
+      <div id="cwrap"><canvas id="chart"></canvas><div id="tip" hidden></div></div>
+      <table id="stab"><thead><tr><th>İstasyon</th><th>T (K)</th><th>P (bar)</th></tr></thead><tbody></tbody></table>
+      <dl id="cyc"></dl>
+    </div>
+    <div id="missions" hidden></div>
+  </aside>
+
+  <section id="deck" aria-label="Motor kumanda paneli">
+    <div id="switches"></div>
+    <div id="inst">
+      <div id="gauges"></div>
+      <div id="more"><button id="bFull">Bütün kumandalar</button><small>Yakıt, marş, ateşleme ve sistem düğmeleri</small></div>
+      <div id="nums"></div>
+      <div id="thr"><b id="oThr" class="n"></b><span>kN net itki</span><small id="oThr2"></small><button id="bAuto">Otomatik çalıştır</button><progress id="aprog" max="1" value="0" hidden></progress></div>
+      <div id="quad"><input id="tla" type="range" min="0" max="100" step="0.5" value="75" aria-label="Gaz kolu"><div class="marks"><span>Kalkış</span><span>Tırmanış</span><span>Yarım</span><span>Rölanti</span></div></div>
+    </div>
+  </section>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script><script src="vendor/CopyShader.js"></script><script src="vendor/LuminosityHighPassShader.js"></script>
+<script src="vendor/EffectComposer.js"></script><script src="vendor/Pass.js"></script><script src="vendor/ShaderPass.js"></script><script src="vendor/RenderPass.js"></script><script src="vendor/UnrealBloomPass.js"></script>
+<script src="js/physics.js"></script><script src="js/detail.js"></script><script src="js/engine3d.js"></script><script src="js/fx.js"></script><script src="js/audio.js"></script><script src="js/content.js"></script><script src="js/charts.js"></script><script src="js/deck.js"></script><script src="js/program.js"></script><script src="js/bench.js"></script><script src="js/flight.js"></script><script src="js/learn.js"></script><script src="js/quiz.js"></script><script src="js/plane.js"></script><script src="js/play.js"></script><script src="js/path.js"></script><script src="js/hud.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
