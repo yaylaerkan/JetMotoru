@@ -52,4 +52,4 @@ Klavye: W / S gaz, Boşluk duraklat, H hızlandır, G geniş görünüm, C kesit
 - `node test/program.test.js`
 - `node test/flight.test.js` (bölümler: `sefer`, `gorev`, `olay`, `inat`, `ekler`, `ogren`, `maymun`; ayrı ayrı ve aynı anda çalıştırılabilir; ikinci değer payı seçer, örnek: `inat 1/7`)
 
-Model eğitim ve eğlence amaçlıdır. Meydan, hız ve işletme değerleri gerçek uçuşta kullanılmaz. Three.js r147 MIT lisanslıdır (`vendor/LICENSE`).
+Model eğitim ve eğlence amaçlıdır. Meydan, hız ve işletme değerleri gerçek uçuşta kullanılmaz. Proje MIT lisanslıdır (`LICENSE`). Three.js r147 de MIT lisanslıdır (`vendor/LICENSE`).

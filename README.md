@@ -7,9 +7,9 @@
 Yolcu uçaklarındaki turbofanın tarayıcıda çalışan canlı bir modeli.<br>
 Soğuk motoru ateşleyin, sınırına kadar zorlayın, geliştirin; sonra kanadın altına takıp uçurun.
 
-### [Tarayıcıda aç](https://claude.ai/artifact/SM3X9tCfmvaHTASz6MCTgV)
+### [Tarayıcıda aç](https://yaylaerkan.github.io/JetMotoru/)
 
-Kurulum yok. Bilgisayarda ve telefonda çalışır.
+Ücretsiz, kurulum yok. Bilgisayarda ve telefonda çalışır.
 
 </div>
 
@@ -63,6 +63,7 @@ Kullanım ayrıntıları, klavye kısayolları ve dosyaların görevleri için [
 
 ## Kaynaklar ve haklar
 
+- Proje [MIT lisansıyla](LICENSE) yayınlanır: ücretsiz kullanabilir, değiştirebilir ve paylaşabilirsiniz; telif satırını ve lisans metnini korumanız yeterlidir.
 - 3D çizim için [Three.js](https://threejs.org) r147 kullanılır (MIT, [lisans metni](vendor/LICENSE)). Yazı tipleri Barlow ve B612, Google Fonts’tan yüklenir.
 - Motor, CFM56-7B sınıfı bir turbofandan; uçak, 737-800 sınıfından esinlenir. Proje CFM International, Boeing ya da başka bir üreticiyle bağlantılı değildir.
 - Yalnız eğitim ve eğlence içindir. Değerleri gerçek uçuşta ya da bakımda kullanmayın.
@@ -70,4 +71,4 @@ Kullanım ayrıntıları, klavye kısayolları ve dosyaların görevleri için [
 
 ## In English
 
-A turbofan engine simulator that runs in the browser, with a Turkish interface. Start a cold engine, break it in 13 ways, tune its design in a test cell, then hang it under a wing and fly. Thermodynamics, 3D geometry and sound are all computed live, with no recorded audio, models or textures. Open `index.html` to run it.
+A turbofan engine simulator that runs in the browser, with a Turkish interface. Start a cold engine, break it in 13 ways, tune its design in a test cell, then hang it under a wing and fly. Thermodynamics, 3D geometry and sound are all computed live, with no recorded audio, models or textures. [Play it in the browser](https://yaylaerkan.github.io/JetMotoru/), or download the repository and open `index.html`. Free under the [MIT license](LICENSE).
